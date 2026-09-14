@@ -3,10 +3,18 @@ import java.io.File;
 public class InfoFichero {
     private File file;
 
-    public InfoFichero(String ruta) {
-        this.file = new File(ruta);
+    /**
+     * Constructor for InfoFichero class
+     * 
+     * @param path Path to the file or directory
+     */
+    public InfoFichero(String path) {
+        this.file = new File(path);
     }
 
+    /**
+     * Shows information about the specified path
+     */
     public void mostrarInfo() {
         if (this.file.exists()) {
             System.out.println("Nombre: " + file.getName());

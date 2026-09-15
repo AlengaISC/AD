@@ -7,7 +7,7 @@ public class ManejoFicheros {
      * Creates the specified file
      * 
      * @param fileToCreate Path to file
-     * @throws IOException
+     * @throws IOException Throws IOException if an I/O error occurred
      */
     public static void crearFichero(String fileToCreate) throws IOException {
         File file = new File(fileToCreate);
@@ -26,9 +26,8 @@ public class ManejoFicheros {
      * Deletes the specified file
      * 
      * @param fileToDelete Path to file
-     * @throws IOException
      */
-    public static void borrarFichero(String fileToDelete) throws IOException {
+    public static void borrarFichero(String fileToDelete) {
         File file = new File(fileToDelete);
 
         if (file.exists() && file.isFile()) {

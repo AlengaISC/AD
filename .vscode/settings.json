@@ -1,0 +1,7 @@
+{
+    "editor.formatOnSave": true,
+    "[java]": {
+        "editor.defaultFormatter": "redhat.java"
+    },
+    "window.zoomLevel": -0.67
+}

@@ -1,3 +1,5 @@
+import java.io.IOException;
+
 public class App {
     public static void main(String[] args) throws Exception {
         System.out.println("\n\n\n\n\n");
@@ -6,7 +8,12 @@ public class App {
         i.mostrarInfo();
 
         System.out.println("\n\n[--E02--]");
-        ManejoFicheros.crearFichero("test01.txt");
+        try {
+            ManejoFicheros.crearFichero("test01.txt");
+        } catch (IOException e) {
+            System.out.println("An IO Exception occurred trying to create the file");
+            System.out.println("Details: " + e.getMessage());
+        }
         ManejoFicheros.borrarFichero("test01.txt");
         ManejoFicheros.crearDirectorio("dir01");
         ManejoFicheros.borrarDirectorio("dir01");

@@ -3,5 +3,7 @@
     "[java]": {
         "editor.defaultFormatter": "redhat.java"
     },
-    "window.zoomLevel": -0.67
+    "java.autobuild.enabled": true,
+    "window.zoomLevel": -0.67,
+    "java.format.settings.url": "eclipse-formatter.xml"
 }

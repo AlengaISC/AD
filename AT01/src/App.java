@@ -7,16 +7,26 @@ public class App {
         InfoFichero i = new InfoFichero("/media/a24alencf/a24alencf_documentos/AD/AT01/README.md");
         i.mostrarInfo();
 
-        System.out.println("\n\n[--E02--]");
+        System.out.println("\n\n[--E02--]"); // Testing out the methods from E02
+
+        // Create file
         try {
             ManejoFicheros.crearFichero("test01.txt");
         } catch (IOException e) {
             System.out.println("An IO Exception occurred trying to create the file");
             System.out.println("Details: " + e.getMessage());
         }
+
+        // Delete file
         ManejoFicheros.borrarFichero("test01.txt");
+
+        // Create directory
         ManejoFicheros.crearDirectorio("dir01");
+
+        // Delete directory
         ManejoFicheros.borrarDirectorio("dir01");
+
+        // List contents of a directory
         ManejoFicheros.listarDirectorio("/media/a24alencf/a24alencf_documentos/AD/AT01/");
     }
 }

@@ -34,3 +34,5 @@ public class App {
         ManejoFicheros.listarDirectorio("/media/a24alencf/a24alencf_documentos/AD/UD01/AT01/");
     }
 }
+
+// Debería separar o main en métodos según o exercicio

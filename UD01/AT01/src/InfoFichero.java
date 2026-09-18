@@ -17,18 +17,18 @@ public class InfoFichero {
      */
     public void mostrarInfo() {
         if (this.file.exists()) {
-            System.out.println("Nombre: " + file.getName());
-            System.out.println("Ruta relativa: " + file.getPath());
-            System.out.println("Ruta absoluta: " + file.getAbsolutePath());
-            System.out.println("Permiso de lectura: "
-                    + (file.canRead() ? "Tiene permiso de lectura" : "No tiene permiso de lectura"));
-            System.out.println("Permiso de lectura: "
-                    + (file.canWrite() ? "Tiene permiso de escritura" : "No tiene permiso de escritura"));
-            System.out.println("Tamaño: " + file.length() + "B");
-            System.out.println("¿Es file? " + (file.isFile() ? "Sí" : "No"));
-            System.out.println("¿Es directorio? " + (file.isDirectory() ? "Sí" : "No"));
+            System.out.println("Name: " + file.getName());
+            System.out.println("Relative path: " + file.getPath());
+            System.out.println("Absolute path: " + file.getAbsolutePath());
+            System.out.println("Reading perms: "
+                    + (file.canRead() ? "Has reading perms" : "Does not have reading perms"));
+            System.out.println("Write perms: "
+                    + (file.canWrite() ? "Has write perms" : "Does not have write perms"));
+            System.out.println("Size: " + file.length() + "B");
+            System.out.println("Is it a file? " + (file.isFile() ? "Yes" : "No"));
+            System.out.println("Is it a directory? " + (file.isDirectory() ? "Yes" : "No"));
         } else {
-            System.out.println("La ruta indicada no existe");
+            System.out.println("The specified path doesn't exist");
         }
 
     }

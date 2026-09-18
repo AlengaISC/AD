@@ -64,12 +64,24 @@ public class ManejoFicheros {
     public static void borrarDirectorio(String dirToDelete) {
         File file = new File(dirToDelete);
 
-        if (file.exists() && file.isDirectory()) {
-            file.delete();
-            System.out.println("The directory was successfully deleted");
+        if (file.isDirectory()) {
+            System.out.println((recursiveDelete(file)
+                    ? "The directory was successfully deleted"
+                    : "The directory couldn't be deleted"));
         } else {
-            System.out.println("The directory doesn't exist or isn't a directory");
+            System.out.println("The specified directory doesn't exist");
         }
+
+    }
+
+    private static boolean recursiveDelete(File file) {
+        if (file.isDirectory()) {
+            File[] contents = file.listFiles();
+            for (File item : contents) {
+                recursiveDelete(item);
+            }
+        }
+        return file.delete();
     }
 
     /**

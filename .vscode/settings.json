@@ -5,5 +5,6 @@
     },
     "java.autobuild.enabled": true,
     "window.zoomLevel": -0.77,
-    "java.format.settings.url": "eclipse-formatter.xml"
+    "java.format.settings.url": "${workspaceFolder}/.vscode/eclipse-formatter.xml",
+    "java.format.settings.profile": "Eclipse"
 }

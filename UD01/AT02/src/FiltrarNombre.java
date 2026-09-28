@@ -9,9 +9,9 @@ public class FiltrarNombre implements FilenameFilter {
     private String extension;
 
     /**
-     * Constructor
+     * Constructor to create a filter
      * 
-     * @param ext the extension of the filter
+     * @param ext The extension for the filter
      */
     public FiltrarNombre(String extension) {
         this.extension = extension;

@@ -1,12 +1,8 @@
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Scanner;
 
 public class App {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
-
-        // 1.1
 
         // PRINT MENU LOOP
         int index = -1;
@@ -44,8 +40,13 @@ public class App {
             case 1:
                 clear();
                 String path1 = "/media/a24alencf/a24alencf_documentos/AD/UD01/AT02/src";
-                System.out.println("Files in " + path1 + "/ with the specified extension \"java\":\n");
-                Filtrar.filtrar(path1, "java");
+                System.out.println("Files in " + path1 + "/ with the extension \"java\":\n");
+
+                try {
+                    Filtrar.filtrar(path1, "java");
+                } catch (Exception e) {
+                    System.out.println("ERROR. An exception has occurred: " + e.getMessage());
+                }
 
                 System.out.print("\nPress ENTER to continue...");
                 sc.nextLine(); // Correctly waits for the ENTER key

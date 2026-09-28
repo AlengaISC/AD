@@ -1,11 +1,5 @@
 import java.io.File;
-// import java.util.HashSet;
-// import java.util.Set;
 
-/**
- *
- * Filtrar Filters a directory
- */
 public class Filtrar {
 
     /**
@@ -24,13 +18,16 @@ public class Filtrar {
             FiltrarNombre filter = new FiltrarNombre(extension);
             fileNames = file.list(filter);
 
-            for (String fileName : fileNames) {
-                System.out.println(fileName);
+            if (fileNames.length != 0) {
+                for (String fileName : fileNames) {
+                    System.out.println(fileName);
+                }
+            } else {
+                System.out.println("No file with the specified extension was found");
             }
 
         } else {
             throw new Exception("The specified path doesn't point to an existin directory");
         }
     }
-
 }

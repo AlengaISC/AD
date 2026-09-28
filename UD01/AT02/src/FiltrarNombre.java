@@ -11,7 +11,7 @@ public class FiltrarNombre implements FilenameFilter {
     /**
      * Constructor to create a filter
      * 
-     * @param ext The extension for the filter
+     * @param extension The extension for the filter
      */
     public FiltrarNombre(String extension) {
         this.extension = extension;
@@ -21,5 +21,4 @@ public class FiltrarNombre implements FilenameFilter {
     public boolean accept(File dir, String name) {
         return name.endsWith(this.extension);
     }
-
 }

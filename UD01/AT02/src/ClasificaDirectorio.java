@@ -1,14 +1,15 @@
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
 public class ClasificaDirectorio {
 
     public static void segunExtension(String path) throws Exception {
+
         File dir = new File(path);
+
         if (!dir.isDirectory()) {
             throw new Exception("The path isn't a directory");
         } else {
@@ -50,28 +51,35 @@ public class ClasificaDirectorio {
                         File ext = new File(path + "/" + extension.toUpperCase());
                         System.out.println("\n" + extension.toUpperCase() + ": ");
                         // System.out.println("Size: " + fileTypes.get(extension).size());
+
                         if (!ext.exists() && ext.mkdir()) {
+
                             // DIRECTORY CREATED SUCCESSFULLY
                             for (File file : fileTypes.get(extension)) {
+
                                 // Quick fix bc the file had the wrong path somehow
                                 File newFile = new File(ext.getAbsolutePath() + "/" + file.getName());
                                 if (newFile.createNewFile()) {
+
                                     // FILE CREATED SUCCESSFULLY
                                     System.out.println(" └── " + file.getName());
 
-                                    // DELETED THE OLD FILE
+                                    // DELETE THE OLD FILE
                                     new File(path + "/" + file.getName()).delete();
                                     didSomethingHappen = true;
                                 }
                             }
                         } else if (!fileTypes.get(extension).isEmpty()) {
+
                             for (File file : fileTypes.get(extension)) {
+
                                 File newFile = new File(ext.getAbsolutePath() + "/" + file.getName());
                                 if (newFile.createNewFile()) {
+
                                     // FILE CREATED SUCCESSFULLY
                                     System.out.println(" └── " + file.getName());
 
-                                    // DELETED THE OLD FILE
+                                    // DELETE THE OLD FILE
                                     new File(path + "/" + file.getName()).delete();
                                     didSomethingHappen = true;
                                 } else {

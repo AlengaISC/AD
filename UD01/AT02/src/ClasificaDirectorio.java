@@ -12,8 +12,9 @@ public class ClasificaDirectorio {
 
         if (!dir.isDirectory()) {
             throw new Exception("The path isn't a directory");
+
         } else {
-            List<File> directories = new ArrayList<>();
+            List<File> directories = new ArrayList<>(); // Unnecessary
             Map<String, List<File>> fileTypes = new HashMap<>();
 
             for (File file : dir.listFiles()) {
@@ -23,6 +24,7 @@ public class ClasificaDirectorio {
                     String fileName = file.getName();
                     String fileExt = "";
                     int dotIndex = fileName.lastIndexOf('.');
+
                     if (dotIndex != -1) {
                         fileExt = fileName.substring(dotIndex + 1);
                     }
@@ -30,19 +32,19 @@ public class ClasificaDirectorio {
                     if (fileExt == "") {
                         fileExt = "NO EXTENSION";
                     }
-                    fileTypes.computeIfAbsent(fileExt, k -> new ArrayList<>()).add(new File(fileName));
+
+                    fileTypes.computeIfAbsent(fileExt, k -> new ArrayList<>()).add(new File(fileName)); //
                 }
 
             }
 
-            if (!directories.isEmpty()) {
+            if (!directories.isEmpty()) { // Unnecessary
                 System.out.println("DIRECTORIES: ");
                 for (File directory : directories) {
                     System.out.println(" └── " + directory + "/");
                 }
             }
 
-            boolean didSomethingHappen = false;
             if (!fileTypes.keySet().isEmpty()) {
                 System.out.println("\n\n[MOVING FILES ZONE]");
 
@@ -59,14 +61,13 @@ public class ClasificaDirectorio {
 
                                 // Quick fix bc the file had the wrong path somehow
                                 File newFile = new File(ext.getAbsolutePath() + "/" + file.getName());
-                                if (newFile.createNewFile()) {
+                                if (newFile.createNewFile()) { // TODO Change this to renameTo()
 
                                     // FILE CREATED SUCCESSFULLY
                                     System.out.println(" └── " + file.getName());
 
                                     // DELETE THE OLD FILE
                                     new File(path + "/" + file.getName()).delete();
-                                    didSomethingHappen = true;
                                 }
                             }
                         } else if (!fileTypes.get(extension).isEmpty()) {
@@ -74,6 +75,8 @@ public class ClasificaDirectorio {
                             for (File file : fileTypes.get(extension)) {
 
                                 File newFile = new File(ext.getAbsolutePath() + "/" + file.getName());
+                                // newFile.renameTo(new File("newPath"));
+
                                 if (newFile.createNewFile()) {
 
                                     // FILE CREATED SUCCESSFULLY
@@ -81,7 +84,7 @@ public class ClasificaDirectorio {
 
                                     // DELETE THE OLD FILE
                                     new File(path + "/" + file.getName()).delete();
-                                    didSomethingHappen = true;
+
                                 } else {
                                     throw new Exception(
                                             "A file you're trying to move already exists inside the sorted directories");
@@ -92,14 +95,9 @@ public class ClasificaDirectorio {
                         }
                     }
                 }
+            } else {
+                System.out.println("\nNo files found");
             }
-
-            // if (didSomethingHappen)
-            // System.out.println("Something happened");
-            // else
-            // System.out.println("Nothing happened");
-
         }
     }
-
 }

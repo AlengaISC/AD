@@ -19,9 +19,12 @@ public class Filtrar {
             fileNames = file.list(filter);
 
             if (fileNames.length != 0) {
+                System.out.println("Files in " + ruta + "/ with the extension \"" + extension + "\":\n");
+
                 for (String fileName : fileNames) {
                     System.out.println(fileName);
                 }
+
             } else {
                 System.out.println("No file with the specified extension was found");
             }

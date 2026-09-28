@@ -40,7 +40,7 @@ public class App {
             case 1:
                 clear();
                 String path1 = "/media/a24alencf/a24alencf_documentos/AD/UD01/AT02/src";
-                System.out.println("Files in " + path1 + "/ with the extension \"java\":\n");
+                // System.out.println("Files in " + path1 + "/ with the extension \"java\":\n");
 
                 try {
                     Filtrar.filtrar(path1, "java");

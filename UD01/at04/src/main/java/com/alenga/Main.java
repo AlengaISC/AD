@@ -1,13 +1,10 @@
 package com.alenga;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.Scanner;
-import java.util.stream.Stream;
 
 public class Main {
     public static void main(String[] args) {
@@ -173,9 +170,7 @@ public class Main {
                 break;
 
             case 2:
-                int fileCount = listFiles(data);
-
-                System.out.println("\nThere's " + fileCount + " files.");
+                listFiles(data);
 
             default:
                 break;
@@ -183,21 +178,49 @@ public class Main {
 
     }
 
-    private static int listFiles(Path path) {
+    /**
+     * Prints in console all files found inside the data/ folder's names and size.
+     * 
+     * @param dir "data/" directory to be
+     * @return A int[] with the number of files found and the size of the directory (in bytes)
+     */
+    private static int[] listFiles(Path dir) {
         int fileCount = 0;
+        int dirSize = 0;
 
-        try (Stream<Path> paths = Files.walk(path)) {
-            paths.forEach(p -> {
-                if (Files.isRegularFile(p)) {
-                    return true;
+        for (Path path : dir) {
+            if (Files.isDirectory(path)) {
+                int[] result = listFiles(path);
+                fileCount = fileCount + result[0];
+                dirSize = dirSize + result[1];
+
+            } else if (Files.isRegularFile(path)) {
+                try {
+                    System.out.print(path.getFileName() + " " + Files.size(path) + " bytes");
+                    dirSize = Math.toIntExact(dirSize + Files.size(path));
+                    fileCount++;
+                } catch (IOException e) {
+                    System.out.println("IOException: " + e.getMessage());
                 }
-            });
 
-        } catch (Exception e) {
-            System.out.println("ERROR: " + e.getMessage());
+            } else {
+                System.out.println("A non-file / directory was found.");
+            }
         }
 
-        return fileCount;
+        return new int[] { fileCount, dirSize };
+    }
+
+    public static void makeBackup(Path dir, String fileName) {
+        Path file = Paths.get(dir.toAbsolutePath().toString(), "in", fileName);
+
+        try {
+            Files.copy(file, Paths.get(dir.toAbsolutePath().toString(), "backup", fileName + ".bak"));
+            System.out.println("File backed up successfully");
+        } catch (Exception e) {
+            System.out.println("IOException: " + e.getMessage());
+        }
+
     }
 
     /**
@@ -230,7 +253,6 @@ public class Main {
         } else {
             System.out.println("The file " + file.toAbsolutePath() + " already exists");
         }
-
     }
 
     /**

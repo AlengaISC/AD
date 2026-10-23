@@ -3,6 +3,7 @@ package com.dam.ad.juego;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import com.dam.ad.modelo.Partida;
@@ -20,12 +21,10 @@ public class Motor {
     private static JsonObject mapa;
 
     /**
-     * - Valida el archivo mapa.json almacenado en la ruta "datos/mapa.json" (hard-coded), almacenando cada error y una
-     * - breve explicación de cada uno.
-     * -
-     * -
+     * Valida el archivo mapa.json almacenado en la ruta "datos/mapa.json" (hard-coded), almacenando cada error y una breve
+     * explicación de cada uno.
      * 
-     * @return Un ArrayList<String> con cada error. Vacío si no se han encontrado errores.
+     * @return Un {@code ArrayList<String>} con cada error. Vacío si no se han encontrado errores.
      */
     public static ArrayList<String> validarMapa() {
         ArrayList<String> errorList = new ArrayList<>();
@@ -104,9 +103,7 @@ public class Motor {
     }
 
     /**
-     * - Devuelve el título del mapa.
-     * -
-     * -
+     * Devuelve el título del mapa.
      * 
      * @return {@code String} del título en el mapa.
      */
@@ -118,13 +115,22 @@ public class Motor {
     }
 
     /**
-     * - Devuelve la posición inicial del mapa.
-     * -
-     * -
+     * Devuelve la descripción de la sala indicada.
+     * 
+     * @param sala {@code String} con el nombre de la sala.
+     * 
+     * @return Descripción de la sala indicada.
+     */
+    public static String getdescripcion(String sala) {
+        return mapa.getAsJsonObject("salas").getAsJsonObject(sala).get("descripcion").getAsString();
+    }
+
+    /**
+     * Devuelve la posición inicial del mapa.
      * 
      * @return {@code String} del título en el mapa.
      */
-    private static String getPosicionInicial() {
+    public static String getPosicionInicial() {
         if (mapa != null && mapa.has("inicio")) {
             return mapa.get("inicio").getAsString();
         }
@@ -132,37 +138,23 @@ public class Motor {
     }
 
     /**
-     * - Crea y guarda en la variable estática {
+     * Crea y guarda en la variable estática {
      * 
      * @code partida} el objeto {@code Partida}
-     *       -
-     *       -
+     * 
      * @param nombre {@code String} del nombre de la partida.
      */
     public static void crearPartida(String nombre) {
         partida = new Partida(nombre, getPosicionInicial());
     }
 
-    // TODO
-    public static boolean ir(String salaActual, String direccion) {
-        mapa.getAsJsonObject("salaActual");
-
-        return true;
-    }
-
     /**
-     * - Devuelve la descripción, salidas y objetos de la sala actual donde se encuentra el jugador.
-     * -
-     * -
-     * 
+     * Devuelve la descripción, salidas y objetos de la sala actual donde se encuentra el jugador.
+     *
      * @return {@code String} con toda la información de la sala.
      */
     public static String mirar() {
         String salaActual = partida.getSalaActual();
-
-        if (mapa == null || !mapa.has("salas")) {
-            return "Error al acceder a los datos del mapa.\n";
-        }
 
         JsonObject salas = mapa.getAsJsonObject("salas");
         if (!salas.has(salaActual)) {
@@ -205,6 +197,37 @@ public class Motor {
         }
 
         return resultado;
+    }
+
+    /**
+     * Recibe una dirección { norte, sur, este, oeste } y se mueve al jugador. Si no es posible moverse en esa dirección lo
+     * indica.
+     * 
+     * @param direccion {@code String} con la dirección a la que ir. Valores válidos: {@code "norte"}, {@code "sur"},
+     *                  {@code "este"}, {@code "oeste"}.
+     *
+     * @return {@code String} con la descripción de la sala a la que el jugador se ha movido o una indicación de que no hay
+     *         salida en esa dirección.
+     */
+    public static String ir(String direccion) {
+        List<String> posiblesDirecciones = List.of("norte", "sur", "este", "oeste");
+
+        if (!posiblesDirecciones.contains(direccion)) {
+            return direccion + "No es una dirección válida";
+        }
+
+        JsonObject salidas = mapa.getAsJsonObject("salas").getAsJsonObject(partida.getSalaActual()).getAsJsonObject("salidas");
+
+        // Comprobar si la dirección elegida existe para la sala actual.
+        if (salidas.has(direccion)) {
+            String salaDestino = salidas.get(direccion).getAsString();
+
+            partida.moverse(salaDestino);
+
+            return getdescripcion(salaDestino);
+        } else {
+            return "No hay salida hacia " + direccion + ".";
+        }
     }
 
 }

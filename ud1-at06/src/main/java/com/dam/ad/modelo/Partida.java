@@ -47,6 +47,16 @@ public class Partida {
         this.movimientos = movimientos;
     }
 
+    /**
+     * Mover jugador de sala. Sumando un movimiento.
+     * 
+     * @param salaDestino {@code String} con la sala a la que se mueve el jugador.
+     */
+    public void moverse(String salaDestino) {
+        this.setSalaActual(salaDestino);
+        this.movimientos++;
+    }
+
     @Override
     public String toString() {
         return "Jugador: " + this.jugador +

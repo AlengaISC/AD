@@ -73,6 +73,12 @@ public class AppAventura {
         sc.close();
     }
 
+    /**
+     * Funciones del juego.
+     * 
+     * @param command Comando a ejecutar.
+     * @param arg     Argumentos (1 max).
+     */
     private static void play(String command, String arg) {
         switch (command) {
             case "mirar":
@@ -80,8 +86,11 @@ public class AppAventura {
                 break;
 
             case "ir":
+                System.out.println(Motor.ir(arg));
+                break;
 
             default:
+                System.out.println("Orden no reconocida. Escribe 'ayuda' para ver todas las opciones.");
                 break;
         }
     }

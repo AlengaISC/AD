@@ -5,7 +5,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.lang.StackWalker.Option;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -249,6 +248,7 @@ public class AgendaContactos {
      * 
      * @return Optional with either the obtained Owner from the file OR an empty Optional object.
      */
+    @SuppressWarnings("unchecked")
     public static Optional<ArrayList<Contact>> readContactList(Path path) {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(path.toString()))) {
 

@@ -2,6 +2,7 @@ package com.alenga;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -36,9 +37,16 @@ public class CrearTablaEmpleados {
             sentencia.execute(sqlCrearTabla);
             System.out.println("Tabla EMPLEADOS creada (o ya existente).");
 
+            ResultSet rs = conexion.createStatement().executeQuery("SELECT id, nombre FROM EMPLEADOS");
+
+            while (rs.next()) {
+                System.out.println("Departamento " + rs.getInt("id") + ": " + rs.getString("nombre"));
+            }
+
         } catch (SQLException e) {
             System.err.println("Error al crear la tabla: " + e.getMessage());
         }
+
     }
 
     /**

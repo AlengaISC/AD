@@ -1,0 +1,66 @@
+{
+  "titulo": "Fuga del IES",
+  "inicio": "aula",
+  "objetivo": "patio",
+  "salas": {
+    "armario": {
+      "descripcion": "Estás en un armario de almacén. Hay una objetos de limpieza.",
+      "salidas": {
+        "este": "auditorio"
+      },
+      "objetos": [
+        "fregona",
+        "cubo"
+      ],
+      "requiere": "autorización"
+    },
+    "auditorio": {
+      "descripcion": "Estás en auditorio. Hay un piano.",
+      "salidas": {
+        "sur": "pasillo",
+        "oeste": "armario"
+      },
+      "objetos": [
+        "piano"
+      ],
+      "requiere": "autorización"
+    },
+    "aula": {
+      "descripcion": "Estás en el aula 12. Hay mesas y una pizarra.",
+      "salidas": {
+        "norte": "pasillo"
+      },
+      "objetos": [
+        "apuntes"
+      ]
+    },
+    "pasillo": {
+      "descripcion": "Estás en un pasillo largo con taquillas.",
+      "salidas": {
+        "sur": "aula",
+        "norte": "auditorio",
+        "este": "conserjeria",
+        "oeste": "patio"
+      },
+      "objetos": []
+    },
+    "conserjeria": {
+      "descripcion": "Estás en la conserjería. No hay nadie.",
+      "salidas": {
+        "oeste": "pasillo"
+      },
+      "objetos": [
+        "llave",
+        "bocadillo"
+      ]
+    },
+    "patio": {
+      "descripcion": "Estás en el patio. Has salido del edificio.",
+      "salidas": {
+        "este": "pasillo"
+      },
+      "objetos": [],
+      "requiere": "llave"
+    }
+  }
+}

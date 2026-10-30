@@ -1,9 +1,9 @@
-package com.dam.ad.app;
+package es.dam.ad.app;
 
 import java.util.ArrayList;
 import java.util.Scanner;
 
-import com.dam.ad.juego.Motor;
+import es.dam.ad.juego.Motor;
 
 /**
  * Main

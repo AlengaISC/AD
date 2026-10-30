@@ -1,4 +1,4 @@
-package com.dam.ad.modelo;
+package es.dam.ad.modelo;
 
 public class RegistroRanking {
     private String jugador;

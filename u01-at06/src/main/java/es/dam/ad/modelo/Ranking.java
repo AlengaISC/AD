@@ -1,4 +1,4 @@
-package com.dam.ad.modelo;
+package es.dam.ad.modelo;
 
 import java.util.ArrayList;
 

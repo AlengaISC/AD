@@ -1,0 +1,47 @@
+services:
+  # ---------------------------------------------------------------------------
+  # Servidor MySQL 8.4
+  # ---------------------------------------------------------------------------
+  mysql:
+    image: mysql:8.4
+    container_name: dam-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD}
+      # MYSQL_DATABASE: empresa
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql_datos:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # phpMyAdmin: http://localhost:8080
+  # ---------------------------------------------------------------------------
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: dam-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOSTS: mysql,mariadb
+      PMA_VERBOSES: "MySQL 8.4,MariaDB 11.4"
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "8080:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_datos:
+  mariadb_datos:

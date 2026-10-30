@@ -1,43 +1,29 @@
-# Entorno de prácticas de Acceso a Datos: MySQL + MariaDB + phpMyAdmin
-#
-# Uso (desde esta carpeta):
-#   docker compose up -d      -> crea y arranca los contenedores en segundo plano
-#   docker compose ps         -> muestra el estado (healthy, starting...)
-#   docker compose logs -f    -> muestra los logs en directo
-#   docker compose down       -> para y elimina los contenedores (los datos se conservan)
-#   docker compose down -v    -> además borra los volúmenes (se pierden los datos
-#                                y los scripts de init/ se vuelven a ejecutar)
-#
-# Las variables ${...} se leen del fichero .env de esta misma carpeta.
-
 services:
-
   # ---------------------------------------------------------------------------
   # Servidor MySQL 8.4
   # ---------------------------------------------------------------------------
   mysql:
-    image: mysql:8.4                 # imagen oficial y versión concreta
-    container_name: dam-mysql        # nombre fijo del contenedor (docker ps, docker logs...)
-    restart: unless-stopped          # se reinicia solo si falla o al reiniciar Docker,
-                                     # salvo que lo hayamos parado a mano
-    environment:                     # variables que la imagen usa al crear la BD por primera vez
-      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD}  # contraseña del usuario root
-      MYSQL_DATABASE: empresa                # base de datos que se crea automáticamente
-      MYSQL_USER: ${DB_USER}                 # usuario normal que se crea...
-      MYSQL_PASSWORD: ${DB_PASSWORD}         # ...con esta contraseña y permisos sobre "empresa"
+    image: mysql:8.4
+    container_name: dam-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD}
+      # MYSQL_DATABASE: empresa
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "3306:3306"                  # puerto_del_equipo:puerto_del_contenedor
-                                     # desde Java: jdbc:mysql://localhost:3306/empresa
+      - "3306:3306"
+
     volumes:
-      - mysql_datos:/var/lib/mysql   # volumen con nombre: los datos sobreviven a "down"
+      - mysql_datos:/var/lib/mysql
       - ./init:/docker-entrypoint-initdb.d:ro
-                                     # scripts .sql de la carpeta init/ (solo lectura).
-                                     # Se ejecutan SOLO cuando el volumen está vacío
-    healthcheck:                     # comprobación de que MySQL acepta conexiones
+
+    healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s                  # se comprueba cada 10 segundos
-      timeout: 5s                    # si tarda más de 5 s, cuenta como fallo
-      retries: 10                    # tras 10 fallos seguidos pasa a "unhealthy"
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   # ---------------------------------------------------------------------------
   # Servidor MariaDB 11.4 (compatible con MySQL)
@@ -46,48 +32,41 @@ services:
     image: mariadb:11.4
     container_name: dam-mariadb
     restart: unless-stopped
-    environment:                     # igual que en MySQL, pero con prefijo MARIADB_
+    environment:
       MARIADB_ROOT_PASSWORD: ${ROOT_PASSWORD}
-      MARIADB_DATABASE: empresa
+      # MARIADB_DATABASE: empresa 
       MARIADB_USER: ${DB_USER}
       MARIADB_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "3307:3306"                  # en el equipo usa el 3307 para no chocar con MySQL
-                                     # desde Java: jdbc:mariadb://localhost:3307/empresa
+      - "3307:3306"
     volumes:
       - mariadb_datos:/var/lib/mysql
-      - ./init:/docker-entrypoint-initdb.d:ro   # mismos scripts que MySQL
+      - ./init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      # script incluido en la imagen de MariaDB: comprueba que se puede conectar
-      # y que el motor InnoDB ha terminado de inicializarse
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
       timeout: 5s
       retries: 10
 
   # ---------------------------------------------------------------------------
-  # phpMyAdmin: cliente web para gestionar ambos servidores
-  # Acceso: http://localhost:8080
+  # phpMyAdmin: http://localhost:8080
   # ---------------------------------------------------------------------------
   phpmyadmin:
     image: phpmyadmin:5.2
     container_name: dam-phpmyadmin
     restart: unless-stopped
     environment:
-      PMA_HOSTS: mysql,mariadb                # servidores a los que puede conectarse
-                                              # (nombres de los servicios de este fichero)
-      PMA_VERBOSES: "MySQL 8.4,MariaDB 11.4"  # nombres que se muestran en el desplegable del login
-      UPLOAD_LIMIT: 64M                       # tamaño máximo de ficheros a importar
+      PMA_HOSTS: mysql,mariadb
+      PMA_VERBOSES: "MySQL 8.4,MariaDB 11.4"
+      UPLOAD_LIMIT: 64M
     ports:
-      - "8080:80"                    # la web del contenedor (puerto 80) en el 8080 del equipo
-    depends_on:                      # no arranca hasta que ambas BD estén "healthy"
+      - "8080:80"
+    depends_on:
       mysql:
         condition: service_healthy
       mariadb:
         condition: service_healthy
 
-# Volúmenes con nombre gestionados por Docker (docker volume ls).
-# Guardan los datos de cada servidor fuera de los contenedores.
 volumes:
   mysql_datos:
   mariadb_datos:

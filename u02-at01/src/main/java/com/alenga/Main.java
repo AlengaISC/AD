@@ -1,6 +1,7 @@
 package com.alenga;
 
-import com.alenga.biblioteca.Libro;
+import com.alenga.dao.GestorBiblioteca;
+import com.alenga.modelo.Libro;
 
 public class Main {
     public static void main(String[] args) {
@@ -9,6 +10,9 @@ public class Main {
 
         Libro rayuela = new Libro(2, "Rayuela", "Julio Cortázar", 1963, "978-84-0000-002-2");
         System.out.println(rayuela);
+
+        GestorBiblioteca.crearBaseDatos(true);
+        GestorBiblioteca.crearBaseDatos(true);
     }
 
     /**

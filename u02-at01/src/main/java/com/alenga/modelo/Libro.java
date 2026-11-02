@@ -1,4 +1,4 @@
-package com.alenga.biblioteca;
+package com.alenga.modelo;
 
 /**
  * Libro | Maneja un libro de la base de datos y almacena sus datos.

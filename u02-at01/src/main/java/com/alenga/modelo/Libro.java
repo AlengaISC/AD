@@ -1,7 +1,7 @@
 package com.alenga.modelo;
 
 /**
- * Libro | Maneja un libro de la base de datos y almacena sus datos.
+ * Libro | Modelo de un libro de la base de datos.
  * 
  * @author Alén Coira Figueira
  */
@@ -13,7 +13,7 @@ public class Libro {
     private String isbn;
 
     /**
-     * Crea un objeto libro no almacenado en la base de datos, asignando un id por defecto.
+     * Crear un objeto libro todavía no almacenado en la base de datos, asignando un id automáticamente.
      * 
      * @param title           Título del libro.
      * @param author          Autor del libro.
@@ -25,7 +25,7 @@ public class Libro {
     }
 
     /**
-     * Crea un objeto libro ya almacenado en la base de datos.
+     * Crear un objeto libro ya almacenado en la base de datos.
      * 
      * @param title           Título del libro.
      * @param author          Autor del libro.
@@ -49,7 +49,7 @@ public class Libro {
         return id;
     }
 
-    private void setId(int id) {
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -89,6 +89,9 @@ public class Libro {
     }
 
     private void setPublicationYear(int publicationYear) {
+        if (String.valueOf(publicationYear).length() != 4) {
+            throw new IllegalArgumentException("El año debe ser un número de 4 dígitos.");
+        }
         this.publicationYear = publicationYear;
     }
 
@@ -110,5 +113,4 @@ public class Libro {
         return this.getId() + " | " + this.getTitle() + " | " + this.getAuthor() + " | " + this.getPublicationYear() + " | "
                 + this.getIsbn();
     }
-
 }

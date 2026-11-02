@@ -1,5 +1,6 @@
 package com.alenga.dao;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 
 import com.alenga.conexion.ConexionBD;
@@ -19,21 +20,42 @@ public class GestorBiblioteca {
      */
     public static boolean crearBaseDatos(boolean borrarSiExiste) {
 
-        if (borrarSiExiste) {
-            try {
-                ConexionBD.getInstance().getConnection().createStatement().execute("DROP DATABASE IF EXISTS " + ConfiguracionBD.DB_NAME);
-            } catch (Exception e) {
+        Connection connection = ConexionBD.getInstance().getConnection();
+        boolean dbCreated;
+
+        if (connection == null) { // Si no se pudo crear la conexión, devolver false.
+            dbCreated = false;
+
+        } else {
+            try (connection) {
+                if (borrarSiExiste) { // Borrar la base de datos si se pide.
+                    connection.createStatement().executeUpdate("DROP DATABASE IF EXISTS " + ConfiguracionBD.DB_NAME);
+                }
+
+                if (dbExists(connection)) { // Crear la base de datos.
+                    connection.createStatement().executeUpdate("CREATE DATABASE IF NOT EXISTS " + ConfiguracionBD.DB_NAME);
+                }
+
+                dbCreated = dbExists(connection);
+
+            } catch (SQLException e) { // La base de datos no se ha podido crear, devolver false.
                 System.err.println("Ha ocurrido un error al intentar droppear la base de datos biblioteca");
+                dbCreated = false;
             }
         }
 
-        try {
-            ConexionBD.getInstance().getConnection().createStatement().execute("CREATE DATABASE IF NOT EXISTS " + ConfiguracionBD.DB_NAME);
+        return dbCreated;
+    }
 
-        } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar crear la base de datos biblioteca");
-        }
-
-        return false;
+    /**
+     * Comprueba si la base de datos existe.
+     * 
+     * @param connection Conexión a la base de datos.
+     * 
+     * @return Si la base de datos existe en el servidor.
+     */
+    private static boolean dbExists(Connection connection) {
+        // TODO: Dado por la profesora.
+        return true;
     }
 }

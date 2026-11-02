@@ -1,6 +1,7 @@
 package com.alenga;
 
 import com.alenga.dao.GestorBiblioteca;
+import com.alenga.dao.GestorLibros;
 import com.alenga.modelo.Libro;
 
 public class Main {
@@ -13,6 +14,10 @@ public class Main {
 
         GestorBiblioteca.crearBaseDatos(true);
         GestorBiblioteca.crearBaseDatos(true);
+        GestorLibros.crearTablaLibros();
+
+        System.out.println("Intentando insertar libro...");
+        System.out.println("Líneas modificadas: " + GestorLibros.insertarLibro(rayuela));
     }
 
     /**

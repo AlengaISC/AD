@@ -1,8 +1,11 @@
 package com.alenga.dao;
 
+import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 import com.alenga.conexion.ConexionBD;
 import com.alenga.conexion.ConfiguracionBD;
@@ -33,8 +36,7 @@ public class GestorLibros {
                             isbn                VARCHAR(17) NOT NULL UNIQUE
                         )""").formatted(TABLE_NAME));
 
-                created = existsTable(connection);
-
+                created = true;
             } catch (Exception e) {
                 System.err.println("Ha ocurrido un error al intentar crear la tabla libros:\n\t" + e.getMessage());
                 created = false;
@@ -62,9 +64,8 @@ public class GestorLibros {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
             PreparedStatement preparedStatement = connection
                     .prepareStatement("""
-                                INSERT INTO libros (id, titulo, autor, anio_publicacion, isbn)
-                                VALUES (?, ?, ?, ?, ?)
-                            """);
+                            INSERT INTO libros (id, titulo, autor, anio_publicacion, isbn)
+                            VALUES (?, ?, ?, ?, ?);""");
 
             preparedStatement.setInt(1, libro.getId());
             preparedStatement.setString(2, libro.getTitle());
@@ -80,8 +81,56 @@ public class GestorLibros {
         return insertedLines;
     }
 
-    private static boolean existsTable(Connection connection) {
-        // TODO: Dado por profe.
-        return true;
+    /**
+     * Inserta en la tabla libros una lista de libros.
+     * 
+     * @param libros Lista con objetos modelo de Libro a ser insertados en la tabla.
+     * 
+     * @return Número de líneas modificadas. -1 si no se ha podido insertar ninguno.
+     */
+    public static int insertarLibros(List<Libro> libros) {
+        int insertedLines = -1;
+        Connection connection = ConexionBD.getInstance().getConnection();
+
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("USE " + ConfiguracionBD.DB_NAME);
+
+            String insertStatement = """
+                    INSERT INTO libros (id, titulo, autor, anio_publicacion, isbn)
+                    VALUES (?, ?, ?, ?, ?);""";
+
+            try (PreparedStatement preparedStatement = connection.prepareStatement(insertStatement)) {
+                for (Libro libro : libros) {
+                    preparedStatement.setInt(1, libro.getId());
+                    preparedStatement.setString(2, libro.getTitle());
+                    preparedStatement.setString(3, libro.getAuthor());
+                    preparedStatement.setInt(4, libro.getPublicationYear());
+                    preparedStatement.setString(5, libro.getIsbn());
+                }
+
+                int[] responses = preparedStatement.executeBatch(); // Si algún statement falla, el programa lanza una BatchUpdateException
+                                                                    // después de ejecutar todos los statemants.
+
+                // Si todo se ejecuta correctamente, recontar las filas modificadas para devolverlas.
+                insertedLines = 0;
+                for (int response : responses) {
+                    insertedLines += response;
+                }
+
+            } catch (BatchUpdateException e) { // Algún statement del batch ha fallado.
+                insertedLines = 0;
+                for (int updatedLines : e.getUpdateCounts()) { // updatedLines -> Filas actualizadas por cada ejecución del lote.
+                    if (updatedLines > 0) {
+                        insertedLines += updatedLines;
+                    }
+                }
+                System.out.println("Error en el lote de libros: " + e.getMessage());
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Ha ocurrido un error al intentar crear la tabla libros:\n\t" + e.getMessage());
+        }
+
+        return insertedLines;
     }
 }

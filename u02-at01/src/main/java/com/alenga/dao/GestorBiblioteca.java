@@ -1,6 +1,8 @@
 package com.alenga.dao;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import com.alenga.conexion.ConexionBD;
@@ -32,7 +34,7 @@ public class GestorBiblioteca {
                     connection.createStatement().executeUpdate("DROP DATABASE IF EXISTS " + ConfiguracionBD.DB_NAME);
                 }
 
-                if (dbExists(connection)) { // Crear la base de datos.
+                if (!dbExists(connection)) { // Crear la base de datos.
                     connection.createStatement().executeUpdate("CREATE DATABASE IF NOT EXISTS " + ConfiguracionBD.DB_NAME);
                 }
 
@@ -55,7 +57,21 @@ public class GestorBiblioteca {
      * @return Si la base de datos existe en el servidor.
      */
     private static boolean dbExists(Connection connection) {
-        // TODO: Dado por la profesora.
-        return true;
+        boolean existe = false;
+
+        final String SQL_EXISTE_BD = "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?";
+
+        try (PreparedStatement sentencia = connection.prepareStatement(SQL_EXISTE_BD)) {
+            sentencia.setString(1, ConfiguracionBD.DB_NAME);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                // Si la consulta devuelve una fila, la base de datos existe
+                existe = resultado.next();
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al comprobar si existe la base de datos "
+                    + ConfiguracionBD.DB_NAME + ": " + e.getMessage());
+        }
+        return existe;
     }
 }

@@ -21,7 +21,7 @@ public class GestorLibros {
      * 
      * @return Si la tabla ha sido creada correctamente o no.
      */
-    public static boolean crearTablaLibros() {
+    public boolean crearTablaLibros() {
         boolean created;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -57,7 +57,7 @@ public class GestorLibros {
      * 
      * @return Número de lineas modificadas. -1 si se ha producido algún error.
      */
-    public static int insertarLibro(Libro libro) {
+    public int insertarLibro(Libro libro) {
         int insertedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -89,7 +89,7 @@ public class GestorLibros {
      * 
      * @return Número de líneas modificadas. -1 si no se ha podido insertar ninguno.
      */
-    public static int insertarLibros(List<Libro> libros) {
+    public int insertarLibros(List<Libro> libros) {
         int insertedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -147,7 +147,7 @@ public class GestorLibros {
      * 
      * @return Filas modificadas. 1 si el libro existe, 0 si no existe ningún libro con ese ISBN, y -1 si hay error.
      */
-    public static int modificarTitulo(String isbn, String nuevoTitulo) {
+    public int modificarTitulo(String isbn, String nuevoTitulo) {
         int modifiedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -175,7 +175,7 @@ public class GestorLibros {
      * 
      * @return Filas modificadas. 1 si el libro existe, 0 si no existe ningún libro con ese ISBN, y -1 si hay error.
      */
-    public static int modificarAutor(String isbn, String nuevoAutor) {
+    public int modificarAutor(String isbn, String nuevoAutor) {
         int modifiedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -203,7 +203,7 @@ public class GestorLibros {
      * 
      * @return Filas modificadas. 1 si el libro existe, 0 si no existe ningún libro con ese ISBN, y -1 si hay error.
      */
-    public static int modificarAnioPublicacion(String isbn, int nuevoAnio) {
+    public int modificarAnioPublicacion(String isbn, int nuevoAnio) {
         int modifiedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -231,7 +231,7 @@ public class GestorLibros {
      * @return Filas modificadas. 1 si el libro se ha eliminado, 0 si no existe ningún libro con ese ISBN, y -1 si hay
      *         error.
      */
-    public static int eliminarLibro(String isbn) {
+    public int eliminarLibro(String isbn) {
         int modifiedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -258,7 +258,7 @@ public class GestorLibros {
      * @return Filas modificadas. >=1 si algún libro se ha eliminado, 0 si no existe ningún libro con ese ISBN, y -1 si hay
      *         error.
      */
-    public static int eliminarLibrosAnterioresA(int anio) {
+    public int eliminarLibrosAnterioresA(int anio) {
         int modifiedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 
@@ -283,7 +283,7 @@ public class GestorLibros {
      * @return Filas modificadas. >=1 cada libro que se ha eliminado, 0 si no había ningún libro en la tabla, y -1 si hay
      *         error.
      */
-    public static int vaciarTablaLibros() {
+    public int vaciarTablaLibros() {
         int modifiedLines = -1;
         Connection connection = ConexionBD.getInstance().getConnection();
 

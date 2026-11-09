@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.alenga.conexion.ConexionBD;
@@ -136,6 +137,116 @@ public class GestorLibros {
         }
 
         return insertedLines;
+    }
+
+    /**
+     * Devuelve una List con todos los libros de la tabla en la base de datos.
+     * 
+     * @return List de objetos Libro conteniendo todos los libros de la tabla en la base de datos.
+     */
+    public List<Libro> obtenerTodosLosLibros() {
+        List<Libro> libros = new ArrayList<>();
+        Connection connection = ConexionBD.getInstance().getConnection();
+
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("USE " + ConfiguracionBD.DB_NAME);
+
+            try (ResultSet resultSet = statement.executeQuery("SELECT id, titulo, autor, anio_publicacion, isbn FROM libros ORDER BY titulo")) {
+                while (resultSet.next()) {
+                    int id = resultSet.getInt("id");
+                    String titulo = resultSet.getString("titulo");
+                    String autor = resultSet.getString("autor");
+                    int anio_publicacion = resultSet.getInt("anio_publicacion");
+                    String isbn = resultSet.getString("isbn");
+
+                    libros.add(new Libro(id, titulo, autor, anio_publicacion, isbn));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Se ha producido un error al intentar obtener todos los libros de la base de datos.");
+        }
+
+        return libros;
+    }
+
+    /**
+     * Devuelve una List con todos los libros de la tabla en la base de datos filtrados por autor.
+     * 
+     * @param autorFiltro Nombre del autor por el que filtrar.
+     * 
+     * @return List de objetos Libro conteniendo todos los libros de la tabla en la base de datos donde el autor coincide con el indicado por parámetro.
+     */
+    public List<Libro> obtenerLibrosPorAutor(String autorFiltro) {
+        List<Libro> libros = new ArrayList<>();
+        Connection connection = ConexionBD.getInstance().getConnection();
+
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("USE " + ConfiguracionBD.DB_NAME);
+
+            String sql = "SELECT id, titulo, autor, anio_publicacion, isbn FROM libros WHERE autor = ?";
+            try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+                preparedStatement.setString(1, autorFiltro);
+
+                try (ResultSet resultSet = preparedStatement.executeQuery()) {
+
+                    while (resultSet.next()) {
+                        int id = resultSet.getInt("id");
+                        String titulo = resultSet.getString("titulo");
+                        String autor = resultSet.getString("autor");
+                        int anio_publicacion = resultSet.getInt("anio_publicacion");
+                        String isbn = resultSet.getString("isbn");
+
+                        libros.add(new Libro(id, titulo, autor, anio_publicacion, isbn));
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Se ha producido un error al intentar obtener todos los libros de la base de datos.");
+        }
+
+        return libros;
+    }
+
+    /**
+     * Devuelve una List con todos los libros de la tabla en la base de datos con años de publicación posteriores al indicado.
+     * 
+     * 
+     * @param anioFiltro Año de publicación por el que filtrar.
+     * 
+     * @return List de objetos Libro conteniendo todos los libros de la tabla en la base de datos donde el año de publicación es mayor estricto que el año indicado por parámetro.
+     */
+    public List<Libro> obtenerLibrosPosterioresA(int anioFiltro) {
+        List<Libro> libros = new ArrayList<>();
+        Connection connection = ConexionBD.getInstance().getConnection();
+
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("USE " + ConfiguracionBD.DB_NAME);
+
+            String sql = "SELECT id, titulo, autor, anio_publicacion, isbn FROM libros WHERE anio_publicacion > ? ORDER BY anio_publicacion";
+            try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+                preparedStatement.setInt(1, anioFiltro);
+
+                try (ResultSet resultSet = preparedStatement.executeQuery()) {
+
+                    while (resultSet.next()) {
+                        int id = resultSet.getInt("id");
+                        String titulo = resultSet.getString("titulo");
+                        String autor = resultSet.getString("autor");
+                        int anio_publicacion = resultSet.getInt("anio_publicacion");
+                        String isbn = resultSet.getString("isbn");
+
+                        libros.add(new Libro(id, titulo, autor, anio_publicacion, isbn));
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Se ha producido un error al intentar obtener todos los libros de la base de datos.");
+        }
+
+        return libros;
     }
 
     /**

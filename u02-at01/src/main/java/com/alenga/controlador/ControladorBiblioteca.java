@@ -20,55 +20,162 @@ public class ControladorBiblioteca {
         this.gestorLibros = gestorLibros;
     }
 
+    /**
+     * Ejecuta todas las funciones de prueba de la aplicación.
+     */
     public void ejecutarPruebas() {
-        // Libro 1[cite: 15]
+        // Preparación de los datos de prueba
         Libro libro1 = new Libro("Cien años de soledad", "Gabriel García Márquez", 1967, "978-84-0000-001-1");
+        List<Libro> loteLibros = crearLibrosDePrueba();
+        loteLibros.remove(0); // El lote son los libros 2 a 6
 
-        // Libro 2[cite: 15]
-        Libro libro2 = new Libro("Rayuela", "Julio Cortázar", 1963, "978-84-0000-002-2");
+        // Secuencia de los 12 pasos
+        crearBaseDatos(); // Paso 1
+        crearTablaLibros(); // Paso 2
+        insertarLibro(libro1); // Paso 3
+        insertarLibros(loteLibros); // Paso 4
+        insertarLibro(libro1); // Paso 5: Probamos ISBN repetido
 
-        // Libro 3[cite: 15]
-        Libro libro3 = new Libro("La casa de los espíritus", "Isabel Allende", 1982, "978-84-0000-003-3");
+        modificarTitulo("978-84-0000-002-2", "Rayuela (edición conmemorativa)"); // Paso 6
+        modificarTitulo("999-99-9999-999-9", "Libro fantasma"); // Paso 7
+        modificarAutor("978-84-0000-001-1", "G. García Márquez"); // Paso 8
+        modificarAnioPublicacion("978-84-0000-006-6", 1956); // Paso 9
 
-        // Libro 4[cite: 15]
-        Libro libro4 = new Libro("Eva Luna", "Isabel Allende", 1987, "978-84-0000-004-4");
+        eliminarLibro("978-84-0000-004-4"); // Paso 10
+        eliminarLibrosAnterioresA(1900); // Paso 11
 
-        // Libro 5[cite: 15]
-        Libro libro5 = new Libro("Don Quijote de la Mancha", "Miguel de Cervantes", 1605, "978-84-0000-005-5");
+        // Parte B
 
-        // Libro 6[cite: 15]
-        Libro libro6 = new Libro("Os eidos", "Uxío Novoneyra", 1955, "978-84-0000-006-6");
-
-        gestorBiblioteca.crearBaseDatos(true);
-        gestorLibros.crearTablaLibros();
-
-        gestorLibros.insertarLibro(libro1);
-
-        List<Libro> loteLibros = List.of(libro2, libro3, libro4, libro5, libro6);
-        gestorLibros.insertarLibros(loteLibros);
-
-        gestorLibros.insertarLibro(libro1);
-
-        gestorLibros.modificarTitulo("978-84-0000-002-2", "Rayuela (edición conmemorativa)");
-
-        gestorLibros.modificarTitulo("999-99-9999-999-9", "Libro no existente");
-
-        gestorLibros.modificarAutor("978-84-0000-001-1", "G. García Márquez");
-
-        gestorLibros.modificarAnioPublicacion("978-84-0000-006-6", 1956);
-
-        gestorLibros.eliminarLibro("978-84-0000-004-4");
-
-        gestorLibros.eliminarLibrosAnterioresA(1900);
-
-        gestorLibros.vaciarTablaLibros();
+        vaciarTablaLibros(); // Paso 12
 
         ConexionBD.getInstance().closeConnection();
     }
 
     private List<Libro> crearLibrosDePrueba() {
-        List<Libro> libros;
+        List<Libro> libros = new ArrayList<>();
 
-        // TODO
+        libros.add(new Libro("Cien años de soledad", "Gabriel García Márquez", 1967, "978-84-0000-001-1"));
+        libros.add(new Libro("Rayuela", "Julio Cortázar", 1963, "978-84-0000-002-2"));
+        libros.add(new Libro("La casa de los espíritus", "Isabel Allende", 1982, "978-84-0000-003-3"));
+        libros.add(new Libro("Eva Luna", "Isabel Allende", 1987, "978-84-0000-004-4"));
+        libros.add(new Libro("Don Quijote de la Mancha", "Miguel de Cervantes", 1605, "978-84-0000-005-5"));
+        libros.add(new Libro("Os eidos", "Uxío Novoneyra", 1955, "978-84-0000-006-6"));
+
+        return libros;
     }
+
+    private void crearBaseDatos() {
+        boolean created = gestorBiblioteca.crearBaseDatos(true);
+
+        if (created) {
+            vistaConsola.mostrarMensaje("Se ha creado la base de datos correctamente.");
+        } else {
+            vistaConsola.mostrarMensaje("No se ha podido crear la base de datos.");
+        }
+    }
+
+    private void crearTablaLibros() {
+        boolean created = gestorLibros.crearTablaLibros();
+
+        if (created) {
+            vistaConsola.mostrarMensaje("Se ha creado la tabla de libros correctamente.");
+        } else {
+            vistaConsola.mostrarMensaje("No se ha podido crear la tabla de libros.");
+        }
+    }
+
+    private void insertarLibro(Libro libro) {
+        int modifiedLines = gestorLibros.insertarLibro(libro);
+
+        if (!(modifiedLines == -1)) {
+            vistaConsola.mostrarMensaje("Se ha insertado un libro.");
+        } else {
+            vistaConsola.mostrarMensaje("No se ha podido insertar un libro.");
+        }
+    }
+
+    private void insertarLibros(List<Libro> libros) {
+        int modifiedLines = gestorLibros.insertarLibros(libros);
+
+        if (modifiedLines == libros.size()) {
+            vistaConsola.mostrarMensaje("Se han insertado los libros del lote.");
+        } else if (modifiedLines < libros.size() && modifiedLines >= 0) {
+            vistaConsola.mostrarMensaje("Se han insertado " + modifiedLines + " de " + libros.size() + " libros del lote.");
+        } else {
+            vistaConsola.mostrarMensaje("No se ha podido insertar el lote.");
+        }
+    }
+
+    private void modificarTitulo(String isbn, String nuevoTitulo) {
+        int modifiedLines = gestorLibros.modificarTitulo(isbn, nuevoTitulo);
+
+        if (modifiedLines == 1) {
+            vistaConsola.mostrarMensaje("Se ha modificado el título del libro con ISBN: " + isbn + " correctamente.");
+        } else if (modifiedLines == 0) {
+            vistaConsola.mostrarMensaje("No se ha encontrado el libro con ISBN: " + isbn + " en la base de datos para ser modificado.");
+        } else {
+            vistaConsola.mostrarMensaje("Ha ocurrido un error al intentar modificar el título del libro con ISBN: " + isbn + ".");
+        }
+    }
+
+    private void modificarAutor(String isbn, String nuevoAutor) {
+        int modifiedLines = gestorLibros.modificarAutor(isbn, nuevoAutor);
+
+        if (modifiedLines == 1) {
+            vistaConsola.mostrarMensaje("Se ha modificado el autor del libro con ISBN: " + isbn + " correctamente.");
+        } else if (modifiedLines == 0) {
+            vistaConsola.mostrarMensaje("No se ha encontrado el libro con ISBN: " + isbn + " en la base de datos para ser modificado.");
+        } else {
+            vistaConsola.mostrarMensaje("Ha ocurrido un error al intentar modificar el autor del libro con ISBN: " + isbn + ".");
+        }
+    }
+
+    private void modificarAnioPublicacion(String isbn, int nuevoAnioPublicacion) {
+        int modifiedLines = gestorLibros.modificarAnioPublicacion(isbn, nuevoAnioPublicacion);
+
+        if (modifiedLines == 1) {
+            vistaConsola.mostrarMensaje("Se ha modificado el año de publicación del libro con ISBN: " + isbn + " correctamente.");
+        } else if (modifiedLines == 0) {
+            vistaConsola.mostrarMensaje("No se ha encontrado el libro con ISBN: " + isbn + " en la base de datos para ser modificado.");
+        } else {
+            vistaConsola.mostrarMensaje("Ha ocurrido un error al intentar modificar el año de publicación del libro con ISBN: " + isbn + ".");
+        }
+    }
+
+    private void eliminarLibro(String isbn) {
+        int modifiedLines = gestorLibros.eliminarLibro(isbn);
+
+        if (modifiedLines == 1) {
+            vistaConsola.mostrarMensaje("Se ha eliminado el libro con ISBN: " + isbn + " correctamente.");
+        } else if (modifiedLines == 0) {
+            vistaConsola.mostrarMensaje("No existe el libro con ISBN: " + isbn + " en la base de datos para ser eliminado.");
+        } else {
+            vistaConsola.mostrarMensaje("Ha ocurrido un error al intentar eliminar el libro con ISBN: " + isbn + ".");
+        }
+    }
+
+    private void eliminarLibrosAnterioresA(int anio) {
+        int modifiedLines = gestorLibros.eliminarLibrosAnterioresA(anio);
+
+        if (modifiedLines >= 1) {
+            vistaConsola.mostrarMensaje("Se han eliminado varios libros (" + modifiedLines + ") con años de publicación anteriores a " + anio + ".");
+        } else if (modifiedLines == 0) {
+            vistaConsola.mostrarMensaje("No existen libros con años de publicación anteriores a " + anio + " en la base de datos para ser eliminados.");
+        } else {
+            vistaConsola.mostrarMensaje("Ha ocurrido un error al intentar eliminar libros con años de publicación anteriores a " + anio + ".");
+        }
+    }
+
+    private void vaciarTablaLibros() {
+        int modifiedLines = gestorLibros.vaciarTablaLibros();
+
+        if (modifiedLines >= 1) {
+            vistaConsola.mostrarMensaje("Se ha vaciado la tabla de libros correctamente.");
+        } else if (modifiedLines == 0) {
+            vistaConsola.mostrarMensaje("No había ningún libro en la tabla para ser eliminado.");
+        } else {
+            vistaConsola.mostrarMensaje("Ha ocurrido un error al intentar vaciar la tabla libros");
+        }
+    }
+
 }

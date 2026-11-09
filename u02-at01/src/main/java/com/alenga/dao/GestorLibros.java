@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.List;
 
@@ -39,7 +40,7 @@ public class GestorLibros {
 
                 created = tableExists(connection);
             } catch (Exception e) {
-                System.err.println("Ha ocurrido un error al intentar crear la tabla libros:\n\t" + e.getMessage());
+                System.out.println("Ha ocurrido un error al intentar crear la tabla libros:\n\t" + e.getMessage());
                 created = false;
             }
 
@@ -63,20 +64,21 @@ public class GestorLibros {
 
         try (Statement statement = connection.createStatement()) {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
-            PreparedStatement preparedStatement = connection
-                    .prepareStatement("""
-                            INSERT INTO libros (id, titulo, autor, anio_publicacion, isbn)
-                            VALUES (?, ?, ?, ?, ?);""");
+            try (PreparedStatement preparedStatement = connection
+                    .prepareStatement("INSERT INTO libros (titulo, autor, anio_publicacion, isbn) VALUES (?, ?, ?, ?)")) {
 
-            preparedStatement.setInt(1, libro.getId());
-            preparedStatement.setString(2, libro.getTitle());
-            preparedStatement.setString(3, libro.getAuthor());
-            preparedStatement.setInt(4, libro.getPublicationYear());
-            preparedStatement.setString(5, libro.getIsbn());
+                preparedStatement.setString(1, libro.getTitle());
+                preparedStatement.setString(2, libro.getAuthor());
+                preparedStatement.setInt(3, libro.getPublicationYear());
+                preparedStatement.setString(4, libro.getIsbn());
 
-            insertedLines = preparedStatement.executeUpdate();
-        } catch (Exception e) {
-            System.err.println("Ha ocurrido un error al intentar crear la tabla libros:\n\t" + e.getMessage());
+                insertedLines = preparedStatement.executeUpdate();
+
+            }
+        } catch (SQLIntegrityConstraintViolationException e) {
+            System.out.println("Un libro con el mismo ISBN ya existe en la base de datos.");
+        } catch (SQLException e) {
+            System.out.println("Ha ocurrido un error al intentar insertar un libro:\n\t" + e.getMessage());
         }
 
         return insertedLines;
@@ -97,18 +99,15 @@ public class GestorLibros {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
 
             String insertStatement = """
-                    INSERT INTO libros (id, titulo, autor, anio_publicacion, isbn)
-                    VALUES (?, ?, ?, ?, ?)""";
+                    INSERT INTO libros (titulo, autor, anio_publicacion, isbn)
+                    VALUES (?, ?, ?, ?)""";
 
             try (PreparedStatement preparedStatement = connection.prepareStatement(insertStatement)) {
-
-                System.out.println("[GestorLibros] Insertando " + libros.size() + " libros...");
                 for (Libro libro : libros) {
-                    preparedStatement.setInt(1, libro.getId());
-                    preparedStatement.setString(2, libro.getTitle());
-                    preparedStatement.setString(3, libro.getAuthor());
-                    preparedStatement.setInt(4, libro.getPublicationYear());
-                    preparedStatement.setString(5, libro.getIsbn());
+                    preparedStatement.setString(1, libro.getTitle());
+                    preparedStatement.setString(2, libro.getAuthor());
+                    preparedStatement.setInt(3, libro.getPublicationYear());
+                    preparedStatement.setString(4, libro.getIsbn());
 
                     preparedStatement.addBatch();
                 }
@@ -133,7 +132,7 @@ public class GestorLibros {
             }
 
         } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar crear la tabla libros:\n\t" + e.getMessage());
+            System.out.println("Ha ocurrido un error al intentar insertar un lote de libros:\n\t" + e.getMessage());
         }
 
         return insertedLines;
@@ -153,15 +152,17 @@ public class GestorLibros {
 
         try (Statement statement = connection.createStatement()) {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
-            PreparedStatement preparedStatement = connection.prepareStatement("UPDATE libros SET titulo = ? WHERE isbn = ?");
 
-            preparedStatement.setString(2, isbn);
-            preparedStatement.setString(1, nuevoTitulo);
+            try (PreparedStatement preparedStatement = connection.prepareStatement("UPDATE libros SET titulo = ? WHERE isbn = ?")) {
 
-            modifiedLines = preparedStatement.executeUpdate();
+                preparedStatement.setString(2, isbn);
+                preparedStatement.setString(1, nuevoTitulo);
+
+                modifiedLines = preparedStatement.executeUpdate();
+            }
 
         } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar cambiar el título:\n\t" + e.getMessage());
+            System.out.println("Ha ocurrido un error al intentar cambiar el título de un libro:\n\t" + e.getMessage());
         }
 
         return modifiedLines;
@@ -181,15 +182,16 @@ public class GestorLibros {
 
         try (Statement statement = connection.createStatement()) {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
-            PreparedStatement preparedStatement = connection.prepareStatement("UPDATE libros SET autor = ? WHERE isbn = ?");
 
-            preparedStatement.setString(2, isbn);
-            preparedStatement.setString(1, nuevoAutor);
+            try (PreparedStatement preparedStatement = connection.prepareStatement("UPDATE libros SET autor = ? WHERE isbn = ?")) {
+                preparedStatement.setString(2, isbn);
+                preparedStatement.setString(1, nuevoAutor);
 
-            modifiedLines = preparedStatement.executeUpdate();
+                modifiedLines = preparedStatement.executeUpdate();
+            }
 
         } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar cambiar el título:\n\t" + e.getMessage());
+            System.out.println("Ha ocurrido un error al intentar cambiar el autor de un libro:\n\t" + e.getMessage());
         }
 
         return modifiedLines;
@@ -209,15 +211,18 @@ public class GestorLibros {
 
         try (Statement statement = connection.createStatement()) {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
-            PreparedStatement preparedStatement = connection.prepareStatement("UPDATE libros SET anio_publicacion = ? WHERE isbn = ?");
 
-            preparedStatement.setString(2, isbn);
-            preparedStatement.setInt(1, nuevoAnio);
+            try (PreparedStatement preparedStatement = connection
+                    .prepareStatement("UPDATE libros SET anio_publicacion = ? WHERE isbn = ?")) {
 
-            modifiedLines = preparedStatement.executeUpdate();
+                preparedStatement.setString(2, isbn);
+                preparedStatement.setInt(1, nuevoAnio);
+
+                modifiedLines = preparedStatement.executeUpdate();
+            }
 
         } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar cambiar el título:\n\t" + e.getMessage());
+            System.out.println("Ha ocurrido un error al intentar cambiar el año de publicación de un libro:\n\t" + e.getMessage());
         }
 
         return modifiedLines;
@@ -237,14 +242,16 @@ public class GestorLibros {
 
         try (Statement statement = connection.createStatement()) {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
-            PreparedStatement preparedStatement = connection.prepareStatement("DELETE FROM libros WHERE isbn = ?");
 
-            preparedStatement.setString(1, isbn);
+            try (PreparedStatement preparedStatement = connection.prepareStatement("DELETE FROM libros WHERE isbn = ?")) {
 
-            modifiedLines = preparedStatement.executeUpdate();
+                preparedStatement.setString(1, isbn);
+
+                modifiedLines = preparedStatement.executeUpdate();
+            }
 
         } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar cambiar el título:\n\t" + e.getMessage());
+            System.out.println("Ha ocurrido un error al intentar eliminar un libro:\n\t" + e.getMessage());
         }
 
         return modifiedLines;
@@ -264,14 +271,16 @@ public class GestorLibros {
 
         try (Statement statement = connection.createStatement()) {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
-            PreparedStatement preparedStatement = connection.prepareStatement("DELETE FROM libros WHERE anio_publicacion < ?");
 
-            preparedStatement.setInt(1, anio);
+            try (PreparedStatement preparedStatement = connection.prepareStatement("DELETE FROM libros WHERE anio_publicacion < ?")) {
 
-            modifiedLines = preparedStatement.executeUpdate();
+                preparedStatement.setInt(1, anio);
+
+                modifiedLines = preparedStatement.executeUpdate();
+            }
 
         } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar cambiar el título:\n\t" + e.getMessage());
+            System.out.println("Ha ocurrido un error al intentar eliminar libros publicados antes de " + anio + ":\n\t" + e.getMessage());
         }
 
         return modifiedLines;
@@ -289,12 +298,14 @@ public class GestorLibros {
 
         try (Statement statement = connection.createStatement()) {
             statement.execute("USE " + ConfiguracionBD.DB_NAME);
-            PreparedStatement preparedStatement = connection.prepareStatement("DELETE FROM libros");
 
-            modifiedLines = preparedStatement.executeUpdate();
+            try (PreparedStatement preparedStatement = connection.prepareStatement("DELETE FROM libros")) {
+
+                modifiedLines = preparedStatement.executeUpdate();
+            }
 
         } catch (SQLException e) {
-            System.err.println("Ha ocurrido un error al intentar cambiar el título:\n\t" + e.getMessage());
+            System.out.println("Ha ocurrido un error al intentar vaciar la tabla libros:\n\t" + e.getMessage());
         }
 
         return modifiedLines;

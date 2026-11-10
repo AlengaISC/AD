@@ -45,6 +45,10 @@ public class ControladorBiblioteca {
         eliminarLibrosAnterioresA(1900); // Paso 11
 
         // Parte B
+        mostrarLibros("Todos los libros", gestorLibros.obtenerTodosLosLibros());
+        mostrarLibros("Autor existente", gestorLibros.obtenerLibrosPorAutor("Isabel Allende"));
+        mostrarLibros("Autor inexistente", gestorLibros.obtenerLibrosPorAutor("Juan ramón rallo"));
+        mostrarLibros("Filtrado por año", gestorLibros.obtenerLibrosPosterioresA(1960));
 
         vaciarTablaLibros(); // Paso 12
 
@@ -175,6 +179,17 @@ public class ControladorBiblioteca {
             vistaConsola.mostrarMensaje("No había ningún libro en la tabla para ser eliminado.");
         } else {
             vistaConsola.mostrarMensaje("Ha ocurrido un error al intentar vaciar la tabla libros");
+        }
+    }
+
+    private void mostrarLibros(String titulo, List<Libro> libros) {
+        if (libros.isEmpty()) {
+            vistaConsola.mostrarMensaje("No hay libros en la base de datos que coincidan con la consulta realizada.");
+        } else {
+            vistaConsola.mostrarMensaje("--- " + titulo + " ---");
+            for (Libro libro : libros) {
+                vistaConsola.mostrarMensaje(libro.toString());
+            }
         }
     }
 

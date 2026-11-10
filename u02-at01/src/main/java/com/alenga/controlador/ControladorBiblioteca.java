@@ -50,6 +50,11 @@ public class ControladorBiblioteca {
         mostrarLibros("Autor inexistente", gestorLibros.obtenerLibrosPorAutor("Juan ramón rallo"));
         mostrarLibros("Filtrado por año", gestorLibros.obtenerLibrosPosterioresA(1960));
 
+        // Parte C: procedimiento almacenado
+        crearProcedimientoContarLibros(); // C1
+        contarLibrosDeAutor("Isabel Allende"); // C2: 1
+        contarLibrosDeAutor("Autora inventada"); // C3: 0
+
         vaciarTablaLibros(); // Paso 12
 
         ConexionBD.getInstance().closeConnection();
@@ -190,6 +195,36 @@ public class ControladorBiblioteca {
             for (Libro libro : libros) {
                 vistaConsola.mostrarMensaje(libro.toString());
             }
+        }
+    }
+
+    // Parte C
+
+    /**
+     * Crea el procedimiento y muestra si se ha creado correctamente.
+     */
+    private void crearProcedimientoContarLibros() {
+        boolean creado = gestorLibros.crearProcedimientoContarLibros();
+
+        if (creado) {
+            vistaConsola.mostrarMensaje("Procedimiento contar_libros_autor creado.");
+        } else {
+            vistaConsola.mostrarMensaje("No se ha podido crear el procedimiento.");
+        }
+    }
+
+    /**
+     * Ejecuta el procedimiento y muestra los libros con el autor especificado.
+     * 
+     * @param autor Autor de los libros a contar.
+     */
+    private void contarLibrosDeAutor(String autor) {
+        int total = gestorLibros.contarLibrosDeAutor(autor);
+
+        if (total >= 0) {
+            vistaConsola.mostrarMensaje("Libros de " + autor + ": " + total);
+        } else {
+            vistaConsola.mostrarMensaje("No se han podido contar los libros de " + autor + ".");
         }
     }
 

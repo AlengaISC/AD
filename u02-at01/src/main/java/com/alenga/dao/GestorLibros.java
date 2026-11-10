@@ -9,6 +9,8 @@ import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.sql.CallableStatement;
+import java.sql.Types;
 
 import com.alenga.conexion.ConexionBD;
 import com.alenga.conexion.ConfiguracionBD;
@@ -17,6 +19,19 @@ import com.alenga.modelo.Libro;
 public class GestorLibros {
 
     private static String TABLE_NAME = "libros";
+
+    /** Sentencia para borrar el procedimiento si ya existía. */
+    private static final String SQL_BORRAR_PROCEDIMIENTO = "DROP PROCEDURE IF EXISTS contar_libros_autor";
+
+    /** Sentencia para crear el procedimiento. Desde JDBC no se usa DELIMITER: se envía entera. */
+    private static final String SQL_CREAR_PROCEDIMIENTO = "CREATE PROCEDURE contar_libros_autor("
+            + "IN p_autor VARCHAR(100), OUT p_total INT) "
+            + "BEGIN "
+            + "SELECT COUNT(*) INTO p_total FROM libros WHERE autor = p_autor; "
+            + "END";
+
+    /** Llamada al procedimiento con la sintaxis de JDBC: un ? por cada parámetro. */
+    private static final String SQL_LLAMAR_PROCEDIMIENTO = "{call contar_libros_autor(?, ?)}";
 
     /**
      * Crea la tabla de libros si no existe con id, titulo, autor, anio_publicacion y isbn.
@@ -444,5 +459,65 @@ public class GestorLibros {
             System.out.println("Error al comprobar si existe la tabla libros: " + e.getMessage());
         }
         return existe;
+    }
+
+    // PARTE C
+
+    /**
+     * Crea el procedimiento para contar libros.
+     * 
+     * @return Si se ha creado correctamente el procedimiento.
+     */
+    public boolean crearProcedimientoContarLibros() {
+        boolean creada = false;
+        Connection connection = ConexionBD.getInstance().getConnection();
+
+        if (connection != null) {
+            try {
+                // Establece el catálogo activo a nivel de JDBC
+                connection.setCatalog(ConfiguracionBD.DB_NAME);
+
+                try (Statement statement = connection.createStatement()) {
+                    statement.executeUpdate(SQL_BORRAR_PROCEDIMIENTO);
+                    statement.executeUpdate(SQL_CREAR_PROCEDIMIENTO);
+                    creada = true;
+                }
+            } catch (SQLException e) {
+                System.out.println("Error al crear el procedimiento: " + e.getMessage());
+            }
+        }
+
+        return creada;
+    }
+
+    /**
+     * Llama al procedimiento para contar libros.
+     * 
+     * @param autor Autor por el que filtrar los libros a contar.
+     * @return Número de libros del autor determinado.
+     */
+    public int contarLibrosDeAutor(String autor) {
+        int total = -1;
+        Connection connection = ConexionBD.getInstance().getConnection();
+
+        if (connection != null) {
+            try {
+                // Establece el catálogo activo para que prepareCall encuentre los metadatos OUT
+                connection.setCatalog(ConfiguracionBD.DB_NAME);
+
+                try (CallableStatement callableStatement = connection.prepareCall(SQL_LLAMAR_PROCEDIMIENTO)) {
+                    callableStatement.setString(1, autor);
+                    callableStatement.registerOutParameter(2, Types.INTEGER);
+
+                    callableStatement.execute();
+
+                    total = callableStatement.getInt(2);
+                }
+            } catch (SQLException e) {
+                System.out.println("Error al llamar al procedimiento: " + e.getMessage());
+            }
+        }
+
+        return total;
     }
 }

@@ -33,6 +33,9 @@ public class GestorLibros {
     /** Llamada al procedimiento con la sintaxis de JDBC: un ? por cada parámetro. */
     private static final String SQL_LLAMAR_PROCEDIMIENTO = "{call contar_libros_autor(?, ?)}";
 
+    private static final String SQL_ELIMINAR = "DELETE FROM libros WHERE isbn = ?";
+    private static final String SQL_INSERTAR = "INSERT INTO libros (titulo, autor, anio_publicacion, isbn) VALUES (?, ?, ?, ?)";
+
     /**
      * Crea la tabla de libros si no existe con id, titulo, autor, anio_publicacion y isbn.
      * 
@@ -462,6 +465,7 @@ public class GestorLibros {
     }
 
     // PARTE C
+    // Fase 10
 
     /**
      * Crea el procedimiento para contar libros.
@@ -519,5 +523,69 @@ public class GestorLibros {
         }
 
         return total;
+    }
+
+    // Fase 11
+
+    /**
+     * Deshace los cambios de la transacción en curso. Tiene su propio try-catch porque rollback() también puede lanzar SQLException y las normas prohíben throws.
+     *
+     * @param conexion conexión de la transacción
+     */
+    private void deshacerCambios(Connection conexion) {
+        try {
+            conexion.rollback();
+        } catch (SQLException e) {
+            System.out.println("Error al deshacer los cambios: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Vuelve a activar el auto-commit de la conexión compartida.
+     *
+     * @param conexion conexión de la transacción
+     */
+    private void restaurarAutoCommit(Connection conexion) {
+        try {
+            conexion.setAutoCommit(true);
+        } catch (SQLException e) {
+            System.out.println("Error al restaurar el auto-commit: " + e.getMessage());
+        }
+    }
+
+    // Fase 11.4
+
+    public int sustituirLibro(String isbnAntiguo, Libro libroNuevo) {
+        int resultado = -1;
+        Connection conexion = ConexionBD.getInstance().getConnection();
+
+        if (conexion != null) {
+            try (PreparedStatement borrar = conexion.prepareStatement(SQL_ELIMINAR);
+                    PreparedStatement insertar = conexion.prepareStatement(SQL_INSERTAR)) {
+                conexion.setAutoCommit(false);
+                borrar.setString(1, isbnAntiguo);
+                int filasBorradas = borrar.executeUpdate();
+
+                if (filasBorradas == 1) {
+                    insertar.setString(1, libroNuevo.getTitle());
+                    insertar.setString(2, libroNuevo.getAuthor());
+                    insertar.setInt(3, libroNuevo.getPublicationYear());
+                    insertar.setString(4, libroNuevo.getIsbn());
+                    insertar.executeUpdate();
+                    conexion.commit();
+                    resultado = 1;
+                } else {
+                    conexion.rollback();
+                    resultado = 0;
+                }
+
+            } catch (SQLException e) {
+                System.out.println("Error al sustituir el libro, se deshacen los cambios: " + e.getMessage());
+                deshacerCambios(conexion);
+            } finally {
+                restaurarAutoCommit(conexion);
+            }
+        }
+        return resultado;
     }
 }

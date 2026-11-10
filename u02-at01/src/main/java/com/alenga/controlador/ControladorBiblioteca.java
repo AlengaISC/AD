@@ -55,8 +55,22 @@ public class ControladorBiblioteca {
         contarLibrosDeAutor("Isabel Allende"); // C2: 1
         contarLibrosDeAutor("Autora inventada"); // C3: 0
 
-        vaciarTablaLibros(); // Paso 12
+        // Parte C: transacción
+        // T1: devuelve 1
+        sustituirLibro("978-84-0000-006-6",
+                new Libro("Os eidos (edición ampliada)", "Uxío Novoneyra", 1956, "978-84-0000-007-7"));
+        // T2: devuelve 0
+        sustituirLibro("999-99-9999-999-9",
+                new Libro("Libro fantasma", "Autora inventada", 2000, "978-84-0000-008-8"));
+        // T3: devuelve -1
+        sustituirLibro("978-84-0000-003-3",
+                new Libro("La casa de los espíritus (bolsillo)", "Isabel Allende", 1982, "978-84-0000-001-1"));
+        // T4: devuelve 1, T3 no lo ha borrado
+        contarLibrosDeAutor("Isabel Allende");
+        // T5: devuelve 0, T2 no lo ha insertado
+        contarLibrosDeAutor("Autora inventada");
 
+        vaciarTablaLibros(); // Paso 12
         ConexionBD.getInstance().closeConnection();
     }
 
@@ -225,6 +239,23 @@ public class ControladorBiblioteca {
             vistaConsola.mostrarMensaje("Libros de " + autor + ": " + total);
         } else {
             vistaConsola.mostrarMensaje("No se han podido contar los libros de " + autor + ".");
+        }
+    }
+
+    /**
+     * Parte C: sustituye un libro por otro en una transacción y muestra el resultado.
+     *
+     * @param isbnAntiguo ISBN del libro que se sustituye
+     * @param libroNuevo  libro que ocupa su lugar
+     */
+    private void sustituirLibro(String isbnAntiguo, Libro libroNuevo) {
+        int resultado = gestorLibros.sustituirLibro(isbnAntiguo, libroNuevo);
+        if (resultado > 0) {
+            vistaConsola.mostrarMensaje("Libro sustituido por: " + libroNuevo.getTitle());
+        } else if (resultado == 0) {
+            vistaConsola.mostrarMensaje("No existe ningún libro con el ISBN " + isbnAntiguo);
+        } else {
+            vistaConsola.mostrarMensaje("No se ha podido sustituir el libro.");
         }
     }
 

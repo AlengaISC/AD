@@ -1,0 +1,36 @@
+# ============================================================
+#  UD3 - Entorno de base de datos para Hibernate / JPA
+#  Servicios: MySQL 8.4 + phpMyAdmin
+#  Arrancar: docker compose up -d     Parar: docker compose down
+# ============================================================
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mysql_ud3
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root        # contraseña del administrador
+      MYSQL_DATABASE: empresa          # BD que se crea al arrancar
+      MYSQL_USER: dam2user             # usuario de la aplicación
+      MYSQL_PASSWORD: "1234.."         # contraseña del usuario
+      TZ: Europe/Madrid
+    ports:
+      - "3306:3306"                    # puerto_equipo:puerto_contenedor
+    volumes:
+      - mysql_data:/var/lib/mysql      # los datos persisten
+      - ./sql:/docker-entrypoint-initdb.d   # scripts iniciales
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_ud3
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql                  # nombre del servicio MySQL
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"                      # http://localhost:8080
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:

@@ -1,0 +1,60 @@
+# Entorno del examen de Acceso a Datos (UD2 · FitDAM): MySQL + phpMyAdmin
+#
+# Uso (desde esta carpeta):
+#   docker compose up -d      -> crea y arranca los contenedores en segundo plano
+#   docker compose ps         -> muestra el estado (healthy, starting...)
+#   docker compose down       -> para y elimina los contenedores (los datos se conservan)
+#   docker compose down -v    -> además borra el volumen: se pierden las tablas y los datos
+#                                y la base de datos fitdam se vuelve a crear vacía
+#
+# Las variables ${...} se leen del fichero .env de esta misma carpeta.
+#
+# La base de datos fitdam la crea Docker (MYSQL_DATABASE) la primera vez que arranca,
+# y el usuario dam (MYSQL_USER) recibe automáticamente todos los permisos sobre ella.
+# Las tablas socios e inscripciones las crea el programa Java (opción 1 del menú).
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Servidor MySQL 8.4
+  # ---------------------------------------------------------------------------
+  mysql:
+    image: mysql:8.4                 # imagen oficial y versión concreta
+    restart: unless-stopped          # se reinicia solo si falla o al reiniciar Docker,
+                                     # salvo que lo hayamos parado a mano
+    environment:                     # variables que la imagen usa al arrancar por primera vez
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD}  # contraseña del usuario root
+      MYSQL_DATABASE: fitdam                 # base de datos que se crea vacía
+      MYSQL_USER: ${DB_USER}                 # usuario normal que se crea (con permisos sobre fitdam)...
+      MYSQL_PASSWORD: ${DB_PASSWORD}         # ...con esta contraseña.
+    ports:
+      - "3306:3306"                  # puerto_del_equipo:puerto_del_contenedor
+                                     # desde Java: jdbc:mysql://localhost:3306/fitdam
+    volumes:
+      - mysql_datos:/var/lib/mysql   # volumen con nombre: los datos sobreviven a "down"
+    healthcheck:                     # comprobación de que MySQL acepta conexiones
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s                  # se comprueba cada 10 segundos
+      timeout: 5s                    # si tarda más de 5 s, cuenta como fallo
+      retries: 10                    # tras 10 fallos seguidos pasa a "unhealthy"
+
+  # ---------------------------------------------------------------------------
+  # phpMyAdmin: cliente web para ver las tablas y los datos
+  # Acceso: http://localhost:8080   (usuario dam / contraseña dam_2026)
+  # ---------------------------------------------------------------------------
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql                # servidor al que se conecta (nombre del servicio de arriba)
+      UPLOAD_LIMIT: 64M              # tamaño máximo de ficheros a importar
+    ports:
+      - "8080:80"                    # la web del contenedor (puerto 80) en el 8080 del equipo
+    depends_on:                      # no arranca hasta que MySQL esté "healthy"
+      mysql:
+        condition: service_healthy
+
+# Volumen con nombre gestionado por Docker (docker volume ls).
+# Guarda los datos de MySQL fuera del contenedor.
+volumes:
+  mysql_datos:

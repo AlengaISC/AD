@@ -20,7 +20,7 @@ public class GestorBiblioteca {
      * 
      * @return Si la ejecución ha finalizado con éxito.
      */
-    public static boolean crearBaseDatos(boolean borrarSiExiste) {
+    public boolean crearBaseDatos(boolean borrarSiExiste) {
 
         Connection connection = ConexionBD.getInstance().getConnection();
         boolean dbCreated;

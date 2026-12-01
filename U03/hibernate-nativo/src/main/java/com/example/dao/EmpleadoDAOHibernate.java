@@ -11,7 +11,7 @@ import org.hibernate.Transaction;
 /** Implementación del DAO con la API NATIVA de Hibernate (Session). */
 /*
  * TODO: Implementa la interfaz EmpleadoDAO con la API nativa (Session). Los métodos que
- *       modifican datos usan la plantilla de transacción del apartado 12.1. Apartado 13.2.
+ * modifican datos usan la plantilla de transacción del apartado 12.1. Apartado 13.2.
  */
 public class EmpleadoDAOHibernate implements EmpleadoDAO {
 

@@ -7,5 +7,6 @@
   "window.zoomLevel": -0.9,
   "java.format.settings.url": "${workspaceFolder}/.vscode/eclipse-formatter.xml",
   "java.format.settings.profile": "Eclipse",
-  "java.configuration.updateBuildConfiguration": "interactive"
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "java.debug.settings.onBuildFailureProceed": true
 }

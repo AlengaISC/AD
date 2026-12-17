@@ -12,7 +12,6 @@
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
         <!-- Entidades gestionadas -->
-        <class>com.alenga.modelo.TipoObjeto</class>
         <class>com.alenga.modelo.Objeto</class>
         <class>com.alenga.modelo.Jugador</class>
 

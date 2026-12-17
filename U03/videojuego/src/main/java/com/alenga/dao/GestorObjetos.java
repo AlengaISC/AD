@@ -25,7 +25,9 @@ public class GestorObjetos {
             EntityTransaction tx = em.getTransaction();
             tx.begin();
             try {
-                // … un persist() por cada objeto de la lista
+                for (Objeto objeto : objetos) {
+                    em.persist(objeto);
+                }
                 tx.commit();
                 correcto = true;
 

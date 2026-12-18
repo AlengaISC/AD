@@ -19,6 +19,13 @@ import jakarta.persistence.PersistenceException;
  */
 public class GestorObjetos {
 
+    /**
+     * Registra los objetos en la base de datos
+     * 
+     * @param objetos Objetos a registrar
+     * 
+     * @return Si se han podido registrar con éxito los objetos
+     */
     public boolean registrarObjetos(List<Objeto> objetos) {
         boolean correcto = false;
 
@@ -47,6 +54,13 @@ public class GestorObjetos {
         return correcto;
     }
 
+    /**
+     * Busca en la BD un Objeto por nombre
+     * 
+     * @param nombre Nombre del Objeto a buscar
+     * 
+     * @return El Objeto encontrado, o null si no se ha encontrado un objeto con ese nombre
+     */
     public Objeto buscarObjetoPorNombre(String nombre) {
         Objeto resultado = null;
 
@@ -61,6 +75,13 @@ public class GestorObjetos {
         return resultado;
     }
 
+    /**
+     * Busca en la BD todos los objetos filtrados por tipo y ordenados por nombre
+     * 
+     * @param tipo Tipo por el que filtrar
+     * 
+     * @return Una List con todos los Objeto(s) del tipo indicado, ordenados por nombre
+     */
     public List<Objeto> obtenerObjetosPorTipo(TipoObjeto tipo) {
         List<Objeto> resultado = new ArrayList<>();
 

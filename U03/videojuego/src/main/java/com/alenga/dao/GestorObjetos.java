@@ -65,13 +65,11 @@ public class GestorObjetos {
         List<Objeto> resultado = new ArrayList<>();
 
         try (EntityManager em = JPAUtil.getEntityManager()) {
-            for (Objeto objeto : em.createQuery("SELECT o FROM Objeto o WHERE o.tipo = :tipo SORTED BY o.nombre", Objeto.class).setParameter("tipo", tipo).getResultList()) {
-                resultado.add(objeto);
-            }
-
-        } catch (Exception e) {
-            System.out.println("ERR: " + e.getMessage());
-
+            resultado = em.createQuery("SELECT o FROM Objeto o WHERE o.tipo = :tipo ORDER BY o.nombre", Objeto.class).setParameter("tipo", tipo).getResultList();
+        } catch (NoResultException e) {
+            resultado = null; // No es un error
+        } catch (PersistenceException e) {
+            System.out.println("Error de acceso a la base de datos: " + e.getMessage());
         }
 
         return resultado;

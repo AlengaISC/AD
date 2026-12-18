@@ -3,7 +3,6 @@ package com.alenga.dao;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.alenga.modelo.Jugador;
 import com.alenga.modelo.Objeto;
 import com.alenga.modelo.TipoObjeto;
 import com.alenga.util.JPAUtil;
@@ -51,9 +50,7 @@ public class GestorObjetos {
         Objeto resultado = null;
 
         try (EntityManager em = JPAUtil.getEntityManager()) {
-            EntityTransaction tx = em.getTransaction();
-            tx.begin();
-            resultado = em.createQuery("SELECT o FROM Objeto o WHERE o.nombre = :nombre", Objeto.class).setParameter(0, nombre).getSingleResult();
+            resultado = em.createQuery("SELECT o FROM Objeto o WHERE o.nombre = :nombre", Objeto.class).setParameter("nombre", nombre).getSingleResult();
 
         } catch (PersistenceException e) {
             System.out.println("Error de acceso a la base de datos: " + e.getMessage());

@@ -53,7 +53,7 @@ public class GestorObjetos {
         try (EntityManager em = JPAUtil.getEntityManager()) {
             resultado = em.createQuery("SELECT o FROM Objeto o WHERE o.nombre = :nombre", Objeto.class).setParameter("nombre", nombre).getSingleResult();
         } catch (NoResultException e) {
-            resultado = null;
+            resultado = null; // No es un error
         } catch (PersistenceException e) {
             System.out.println("Error de acceso a la base de datos: " + e.getMessage());
         }
@@ -65,9 +65,9 @@ public class GestorObjetos {
         List<Objeto> resultado = new ArrayList<>();
 
         try (EntityManager em = JPAUtil.getEntityManager()) {
-            EntityTransaction tx = em.getTransaction();
-            tx.begin();
-            // TODO
+            for (Objeto objeto : em.createQuery("SELECT o FROM Objeto o WHERE o.tipo = :tipo SORTED BY o.nombre", Objeto.class).setParameter("tipo", tipo).getResultList()) {
+                resultado.add(objeto);
+            }
 
         } catch (Exception e) {
             System.out.println("ERR: " + e.getMessage());

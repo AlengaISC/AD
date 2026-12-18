@@ -9,6 +9,7 @@ import com.alenga.util.JPAUtil;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceException;
 
 /**
@@ -51,10 +52,10 @@ public class GestorObjetos {
 
         try (EntityManager em = JPAUtil.getEntityManager()) {
             resultado = em.createQuery("SELECT o FROM Objeto o WHERE o.nombre = :nombre", Objeto.class).setParameter("nombre", nombre).getSingleResult();
-
+        } catch (NoResultException e) {
+            resultado = null;
         } catch (PersistenceException e) {
             System.out.println("Error de acceso a la base de datos: " + e.getMessage());
-
         }
 
         return resultado;
